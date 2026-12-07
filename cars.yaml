@@ -21,11 +21,11 @@ settings:
   loss_dc: 1.05             # Ladeverluste beim DC-Schnellladen
   aux_kw: 0.5               # Nebenverbraucher (Klima, Elektronik)
   defaults:
-    distance_km: 600
+    distance_km: 500
     start_soc_pct: 90
-    charger_kw: 400
+    charger_kw: 300
     price_dc_eur: 0.61      # Ø Schnellladepreis DE (ecomento, Dez. 2026)
-    price_home_eur: 0.37    # Ø Haushaltsstrom DE (Lichtblick, Aug. 2026)
+    price_home_eur: 0.33    # Ø Haushaltsstrom
     speed_kmh: 130
     detail_car: glc400
 
