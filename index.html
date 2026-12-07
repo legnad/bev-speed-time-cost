@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-Auto: Schneller fahren = schneller ankommen?</title>
+<meta name="description" content="Interaktiver Rechner: Reisezeit inkl. Ladestopps und Stromkosten über dem Autobahntempo für zehn Elektroautos.">
+<style>
+:root{--bg:#f7f6f3;--surface:#ffffff;--neutral:#efede8;--text:#1a1a1a;--text2:#666;--muted:#878787;--border:rgba(11,11,11,.10);--border2:rgba(11,11,11,.22);--grid:#e7e7e7;--accent:#257de0;--warn-bg:#fdf3dc;--warn-text:#7a5200;--radius:8px}
+@media (prefers-color-scheme:dark){:root{--bg:#141414;--surface:#191919;--neutral:#242424;--text:#efefef;--text2:#9c9c9c;--muted:#878787;--border:rgba(255,255,255,.10);--border2:rgba(255,255,255,.22);--grid:#303030;--accent:#338ced;--warn-bg:#2e2512;--warn-text:#f2c46b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:1.25rem 1rem 3rem}
+h1{font-size:22px;font-weight:500;margin:0 0 .25rem}
+h2{font-size:16px;font-weight:500;margin:1.75rem 0 .5rem}
+p.lead{color:var(--text2);margin:0 0 1rem;font-size:15px}
+a{color:var(--accent)}
+.note{background:var(--warn-bg);color:var(--warn-text);border-radius:var(--radius);padding:.7rem .9rem;font-size:13px;margin:0 0 1.25rem}
+.card{background:var(--surface);border:.5px solid var(--border);border-radius:12px;padding:1rem 1.1rem;margin-bottom:1rem}
+.r{display:grid;grid-template-columns:120px minmax(0,1fr) 76px;gap:10px 12px;align-items:center;font-size:14px}
+.l{color:var(--text2)}.o{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select{font:inherit;font-size:14px;padding:6px 8px;border-radius:var(--radius);border:.5px solid var(--border2);background:var(--surface);color:var(--text)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chip{font:inherit;font-size:12px;padding:5px 9px;border:.5px solid var(--border2);border-radius:var(--radius);background:transparent;color:var(--text);display:flex;align-items:center;gap:6px;cursor:pointer}
+.chip.off{color:var(--muted);border-color:var(--border)}.chip.off .ln{opacity:.25}
+.ln{display:inline-block;width:16px;height:0}
+.hint{font-size:12px;color:var(--text2);margin-top:4px}
+.chart{position:relative;width:100%}
+.tb{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(5,minmax(0,1fr));font-size:12.5px}
+.tb>div{padding:6px 2px;border-top:.5px solid var(--border)}
+.tb .h{color:var(--text2);border-top:none}.tb .n{text-align:right;font-variant-numeric:tabular-nums}
+.st{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:6px 0;border-top:.5px solid var(--border)}
+.st span:last-child{font-weight:500;text-align:right}
+footer{font-size:12px;color:var(--muted);margin-top:2rem;line-height:1.6}
+footer details{margin-top:.5rem}footer summary{cursor:pointer;color:var(--text2)}
+footer ul{padding-left:1.1rem;margin:.4rem 0}
+.err{color:#d03b3b;font-size:14px}
+@media (max-width:480px){.r{grid-template-columns:100px minmax(0,1fr) 68px}.tb{font-size:11.5px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Schneller fahren = schneller ankommen?</h1>
+<p class="lead">Reisezeit inklusive Ladestopps und Stromkosten über dem Autobahntempo, für zehn aktuelle Elektroautos.</p>
+<div class="note">Das ist ein Modell, keine Messung. Verbrauch aus Roll- und Luftwiderstand, kalibriert auf Testwerte; Ladekurven angelehnt an Tests und Herstellerangaben. Die Werte zeigen Größenordnung und Rangfolge, nicht die Minute genau. Daten und Quellen: <a href="cars.yaml">cars.yaml</a>.</div>
+
+<div class="card">
+<div class="r">
+<label class="l" for="d">Strecke</label><input type="range" id="d" min="200" max="1500" step="50"><span id="do" class="o"></span>
+<label class="l" for="s">Start-Akku</label><input type="range" id="s" min="40" max="100" step="5"><span id="so" class="o"></span>
+<label class="l" for="p">Ladesäule max.</label><input type="range" id="p" min="50" max="400" step="10"><span id="po" class="o"></span>
+<label class="l" for="pr">Preis Schnelllader</label><input type="range" id="pr" min="0.30" max="0.90" step="0.01"><span id="pro" class="o"></span>
+<label class="l" for="ph">Preis zu Hause</label><input type="range" id="ph" min="0.15" max="0.50" step="0.01"><span id="pho" class="o"></span>
+<label class="l" for="w">Winter</label><span><input type="checkbox" id="w"> <span style="font-size:13px;color:var(--text2)">mehr Verbrauch</span></span><span></span>
+</div>
+</div>
+
+<div class="chips" id="chips"></div>
+
+<h2>Reisezeit inkl. Laden</h2>
+<div class="chart" style="height:300px"><canvas id="c1" role="img" aria-label="Gesamtreisezeit inklusive Laden über dem Reisetempo">Reisezeit über Tempo.</canvas></div>
+<div class="hint">Durchgezogen: Mercedes · gestrichelt: andere · grau gepunktet: reine Fahrzeit. Antippen wählt das Tempo.</div>
+
+<h2>Stromkosten der Fahrt</h2>
+<div class="chart" style="height:250px"><canvas id="c3" role="img" aria-label="Stromkosten der Fahrt in Euro über dem Reisetempo">Kosten über Tempo.</canvas></div>
+
+<h2>Details bei gewähltem Tempo</h2>
+<div class="card">
+<div class="r">
+<label class="l" for="v">Tempo</label><input type="range" id="v" min="80" max="200" step="5"><span id="vo" class="o"></span>
+<label class="l" for="f">Details für</label><select id="f" style="grid-column:span 2"></select>
+</div>
+</div>
+<div class="tb" id="tb"></div>
+<h2>Akkuverlauf und Ladestopps</h2>
+<div class="chart" style="height:280px"><canvas id="c2" role="img" aria-label="Akkustand über der Fahrzeit beim gewählten Tempo mit Ladestopps">Akkuverlauf.</canvas></div>
+<div id="list" style="margin-top:.75rem"></div>
+
+<footer>
+<div id="assump"></div>
+<details><summary>Fahrzeuge und Quellen</summary><ul id="src"></ul></details>
+<p>Quellcode und Daten: <a href="https://github.com/legnad/bev-speed-time-cost">github.com/legnad/bev-speed-time-cost</a>. Korrekturen gerne per Issue oder Pull Request.</p>
+</footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+(async function(){
+const $=id=>document.getElementById(id);
+let data;
+try{const r=await fetch('cars.yaml',{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);data=jsyaml.load(await r.text())}
+catch(e){document.querySelector('main').insertAdjacentHTML('afterbegin','<p class="err">cars.yaml konnte nicht geladen werden ('+String(e.message).replace(/[<>&]/g,'')+'). Lokal bitte über einen Webserver öffnen, z. B. <code>python3 -m http.server</code>.</p>');return}
+const S=data.settings,DEF=S.defaults;
+const CARS=data.cars.map(c=>({...c,dash:c.line==='dashed'?[6,3]:[]}));
+const on={};CARS.forEach(c=>on[c.id]=true);
+const sp=[];for(let v=80;v<=200;v+=5)sp.push(v);
+const OV=S.stop_overhead_min/60,LO=S.charge_from_pct,HI=S.charge_to_max_pct,RES=S.arrival_reserve_pct;
+
+[['d',DEF.distance_km],['s',DEF.start_soc_pct],['p',DEF.charger_kw],['pr',DEF.price_dc_eur],['ph',DEF.price_home_eur],['v',DEF.speed_kmh]].forEach(([id,val])=>$(id).value=val);
+
+const cons=(c,v,w)=>(c.consumption.base+c.consumption.aero*v*v+S.aux_kw*100/v)*(w?S.winter_factor:1);
+function pw(c,s,cap){const cv=c.charge_curve;let p=cv[cv.length-1][1];for(let i=1;i<cv.length;i++){if(s<=cv[i][0]){const[a,pa]=cv[i-1],[b,pb]=cv[i];p=pa+(pb-pa)*(s-a)/(b-a);break}}return Math.min(p,cap)}
+function avg(c,cap){let t=0;for(let s=LO;s<HI;s+=0.5)t+=0.5/100*c.battery_kwh/pw(c,s+0.25,cap);return (HI-LO)/100*c.battery_kwh/t}
+function sim(c,v,D,s0,cap,w,pr,ph){if(v>c.vmax_kmh)return null;const B=c.battery_kwh,ek=cons(c,v,w)/100;let soc=s0,rem=D,t=0,km=0,dr=0,road=0;const pts=[{x:0,y:soc}],stops=[];
+for(let g=0;g<60;g++){const rng=Math.max(0,(soc-LO)/100*B/ek);if(rng>=rem){t+=rem/v;dr+=rem/v;soc-=rem*ek/B*100;km+=rem;pts.push({x:t,y:soc});break}
+t+=rng/v;dr+=rng/v;km+=rng;rem-=rng;soc=LO;pts.push({x:t,y:soc});
+const tgt=Math.min(HI,Math.max(RES+rem*ek/B*100+0.5,LO+2));const t0=t;t+=OV;pts.push({x:t,y:soc});
+let s=soc;while(s<tgt-1e-9){const ds=Math.min(0.5,tgt-s);t+=ds/100*B/pw(c,s+ds/2,cap);s+=ds;if(Math.abs((s*2)%4)<1e-6||s>=tgt-1e-9)pts.push({x:t,y:s})}
+road+=(tgt-LO)/100*B;stops.push({n:stops.length+1,km,from:LO,to:tgt,min:(t-t0)*60,tStart:t0,tEnd:t,kwh:(tgt-LO)/100*B});soc=tgt}
+const used=D*ek,home=Math.max(0,used-road),cRoad=road*S.loss_dc*pr,cHome=home*S.loss_home*ph;
+return{pts,stops,tot:t,drive:dr,end:soc,rest:soc/100*B/ek,used,road,home,cRoad,cHome,cost:cRoad+cHome}}
+
+const hm=h=>{const m=Math.round(h*60);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+const eur=x=>Math.round(x)+' €';
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const ink=cssv('--text2'),ink1=cssv('--text'),surf=cssv('--surface'),grid=cssv('--grid');
+const lab=n=>n+(n===1?' Stopp':' Stopps');
+const lnStyle=c=>'border-top:3px '+(c.line==='dashed'?'dashed ':'solid ')+c.color;
+
+const fsel=$('f');CARS.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;fsel.appendChild(o)});fsel.value=DEF.detail_car||CARS[0].id;
+const chips=$('chips');CARS.forEach(c=>{const b=document.createElement('button');b.className='chip';b.type='button';const ln=document.createElement('span');ln.className='ln';ln.style.cssText=lnStyle(c);b.append(ln,document.createTextNode(c.name));b.addEventListener('click',()=>{on[c.id]=!on[c.id];b.classList.toggle('off',!on[c.id]);upd()});chips.appendChild(b)});
+const src=$('src');CARS.forEach(c=>{const li=document.createElement('li');li.append(document.createTextNode(c.full_name+' · '+c.battery_kwh+' kWh netto · Vmax '+c.vmax_kmh+' km/h: '));(c.sources||[]).forEach((u,i)=>{const a=document.createElement('a');a.href=u;a.rel='noopener';a.target='_blank';a.textContent='['+(i+1)+']';li.append(a,document.createTextNode(' '))});src.appendChild(li)});
+$('assump').textContent='Annahmen: Laden ab '+LO+' %, bis max. '+HI+' % (letzter Stopp nur bis Bedarf plus '+RES+' % Reserve), '+S.stop_overhead_min+' min Rangieren pro Stopp, Nebenverbraucher '+S.aux_kw+' kW, Winter +'+Math.round((S.winter_factor-1)*100)+' % Verbrauch. Kosten: Strom aus dem Start-Akku zum Hauspreis (+'+Math.round((S.loss_home-1)*100)+' % Ladeverluste), unterwegs nachgeladener Strom zum Schnelllader-Preis (+'+Math.round((S.loss_dc-1)*100)+' %); Restladung bei Ankunft zählt nicht. Konstantes Tempo, keine Steigungen, kein Stau.';
+
+let res={},vi=0,F=fsel.value;
+const vline=(c,key)=>{const x=c.ctx,xs=c.scales.x,ys=c.scales.y,px=xs.getPixelForValue(vi);x.save();x.setLineDash([3,3]);x.strokeStyle=ink;x.lineWidth=1;x.beginPath();x.moveTo(px,ys.top);x.lineTo(px,ys.bottom);x.stroke();x.setLineDash([]);
+CARS.forEach(k=>{const r=res[k.id].sel;if(!on[k.id]||!r)return;const py=ys.getPixelForValue(r[key]);x.beginPath();x.arc(px,py,k.id===F?6:3.5,0,7);x.fillStyle=k.color;x.fill();x.lineWidth=1.5;x.strokeStyle=surf;x.stroke()});x.restore()};
+const c1p={id:'p1',afterDatasetsDraw(c){const x=c.ctx;x.save();x.font='11px system-ui,sans-serif';x.textAlign='center';
+const fi=CARS.findIndex(k=>k.id===F),arr=res[F].all;if(on[F]){const m=c.getDatasetMeta(fi);arr.forEach((r,i)=>{if(!r)return;const pr=arr[i-1];if(i===0||!pr||r.stops.length!==pr.stops.length){const p=m.data[i];x.beginPath();x.arc(p.x,p.y,3,0,7);x.fillStyle=CARS[fi].color;x.fill();x.fillStyle=ink;x.fillText(lab(r.stops.length),p.x,p.y-9)}})}x.restore();vline(c,'tot')}};
+const baseOpts=(yt,fmt,tip)=>({responsive:true,maintainAspectRatio:false,layout:{padding:{top:14}},interaction:{mode:'index',intersect:false},
+onClick:(e,a)=>{if(a.length){$('v').value=sp[a[0].index];upd()}},
+plugins:{legend:{display:false},tooltip:{itemSort:(a,b)=>a.raw-b.raw,callbacks:{title:i=>i[0].label+' km/h',label:tip}}},
+scales:{x:{title:{display:true,text:'Ø Reisetempo (km/h)',color:ink},ticks:{color:ink,maxTicksLimit:7},grid:{display:false}},
+y:{title:{display:true,text:yt,color:ink},ticks:{color:ink,callback:fmt},grid:{color:grid}}}});
+const c1=new Chart($('c1'),{type:'line',data:{labels:sp,datasets:[...CARS.map((k,i)=>({data:[],borderColor:k.color,borderDash:k.dash,borderWidth:2,pointRadius:0,order:i+1})),{data:[],borderColor:'#b4b2a9',borderWidth:1.5,borderDash:[2,3],pointRadius:0,tension:0.3,order:99}]},
+options:baseOpts('Stunden',v=>v.toFixed(1),i=>{if(i.datasetIndex===CARS.length)return 'Fahren '+hm(i.raw)+' h';const k=CARS[i.datasetIndex],r=res[k.id].all[i.dataIndex];if(!r)return null;return k.name+' '+hm(r.tot)+' h · '+lab(r.stops.length)}),plugins:[c1p]});
+const c3=new Chart($('c3'),{type:'line',data:{labels:sp,datasets:CARS.map((k,i)=>({data:[],borderColor:k.color,borderDash:k.dash,borderWidth:2,pointRadius:0,order:i+1}))},
+options:baseOpts('Euro',v=>Math.round(v)+' €',i=>{const k=CARS[i.datasetIndex],r=res[k.id].all[i.dataIndex];if(!r)return null;return k.name+' '+eur(r.cost)+' ('+eur(r.cRoad)+' unterwegs)'}),plugins:[{id:'p3',afterDatasetsDraw(c){vline(c,'cost')}}]});
+const c2p={id:'p2',afterDatasetsDraw(c){const x=c.ctx,xs=c.scales.x,ys=c.scales.y;x.save();x.textAlign='center';x.font='11px system-ui,sans-serif';
+CARS.forEach(k=>{const r=res[k.id].sel;if(!on[k.id]||!r)return;const ex=xs.getPixelForValue(r.tot),ey=ys.getPixelForValue(r.end);x.beginPath();x.arc(ex,ey,k.id===F?5:3,0,7);x.fillStyle=k.color;x.fill();x.lineWidth=1.5;x.strokeStyle=surf;x.stroke()});
+const k=CARS.find(q=>q.id===F),r=res[F].sel;if(r&&on[F]){r.stops.forEach(s=>{const x0=xs.getPixelForValue(s.tStart),x1=xs.getPixelForValue(s.tEnd),cx=(x0+x1)/2;
+x.globalAlpha=0.12;x.fillStyle=k.color;x.fillRect(x0,ys.top,Math.max(2,x1-x0),ys.bottom-ys.top);x.globalAlpha=1;
+const cy=ys.getPixelForValue(s.to)-12;x.beginPath();x.arc(cx,cy,8,0,7);x.fillStyle=k.color;x.fill();x.fillStyle='#fff';x.textBaseline='middle';x.fillText(s.n,cx,cy);
+x.fillStyle=ink1;x.textBaseline='alphabetic';x.fillText(Math.round(s.min)+'′',cx,cy-12)});
+const ex=xs.getPixelForValue(r.tot),ey=ys.getPixelForValue(r.end);x.textAlign='right';x.fillStyle=ink1;x.fillText(k.name+': '+Math.round(r.end)+' % · '+Math.round(r.rest)+' km',ex-8,ey-14)}
+x.restore()}};
+const c2=new Chart($('c2'),{type:'line',data:{datasets:CARS.map((k,i)=>({data:[],borderColor:k.color,borderDash:k.dash,borderWidth:1.5,pointRadius:0,order:i+1}))},
+options:{responsive:true,maintainAspectRatio:false,parsing:false,layout:{padding:{top:8,right:6}},plugins:{legend:{display:false},tooltip:{enabled:false}},
+scales:{x:{type:'linear',min:0,title:{display:true,text:'Fahrzeit (h)',color:ink},ticks:{color:ink,callback:v=>v.toFixed(1)},grid:{display:false}},
+y:{min:0,max:110,title:{display:true,text:'Akku (%)',color:ink},ticks:{color:ink,stepSize:20,callback:v=>v<=100?v:''},grid:{color:grid}}}},plugins:[c2p]});
+
+function cell(p,t,cls){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=t;p.appendChild(d);return d}
+function upd(){const D=+$('d').value,s0=+$('s').value,cap=+$('p').value,w=$('w').checked,v=+$('v').value,pr=+$('pr').value,ph=+$('ph').value;F=fsel.value;
+$('do').textContent=D+' km';$('so').textContent=s0+' %';$('po').textContent=cap+' kW';$('vo').textContent=v+' km/h';$('pro').textContent=Math.round(pr*100)+' ct/kWh';$('pho').textContent=Math.round(ph*100)+' ct/kWh';
+vi=sp.indexOf(v);CARS.forEach(k=>{const all=sp.map(x=>sim(k,x,D,s0,cap,w,pr,ph));res[k.id]={all,sel:all[vi],avg:avg(k,cap)}});
+CARS.forEach((k,i)=>{[[c1,'tot'],[c3,'cost']].forEach(([ch,key])=>{const ds=ch.data.datasets[i];ds.data=res[k.id].all.map(r=>r?+r[key].toFixed(3):null);ds.hidden=!on[k.id];ds.borderWidth=k.id===F?3:1.75})});
+c1.data.datasets[CARS.length].data=sp.map(x=>+(D/x).toFixed(3));c1.update('none');c3.update('none');
+let mx=0;CARS.forEach((k,i)=>{const r=res[k.id].sel,ds=c2.data.datasets[i];ds.data=r?r.pts:[];ds.hidden=!on[k.id];ds.borderWidth=k.id===F?2.75:1.4;if(r&&on[k.id])mx=Math.max(mx,r.tot)});
+c2.options.scales.x.max=Math.ceil(mx*2)/2||1;c2.update('none');
+const T=$('tb');T.textContent='';['Auto · Ø kW 10–80','Ankunft','Laden','Ziel','Rest','Kosten'].forEach((h,i)=>cell(T,h,'h'+(i?' n':'')));
+CARS.filter(k=>on[k.id]).sort((a,b)=>{const ra=res[a.id].sel,rb=res[b.id].sel;return(ra?ra.tot:99)-(rb?rb.tot:99)}).forEach(k=>{const r=res[k.id].sel;const n=cell(T,'');const ln=document.createElement('span');ln.className='ln';ln.style.cssText=lnStyle(k)+';margin-right:5px;vertical-align:3px';const nm=document.createElement('span');nm.textContent=k.name;if(k.id===F)nm.style.fontWeight='500';const sm=document.createElement('div');sm.style.cssText='color:var(--text2);font-size:11px';sm.textContent=Math.round(res[k.id].avg)+' kW';n.append(ln,nm,sm);n.style.cursor='pointer';n.addEventListener('click',()=>{fsel.value=k.id;upd()});
+if(!r){cell(T,'Vmax '+k.vmax_kmh,'n');for(let j=0;j<4;j++)cell(T,'–','n');return}
+cell(T,hm(r.tot)+' h','n');cell(T,Math.round((r.tot-r.drive)*60)+'′ ('+r.stops.length+')','n');cell(T,Math.round(r.end)+' %','n');cell(T,Math.round(r.rest)+' km','n');cell(T,eur(r.cost),'n')});
+const L=$('list');L.textContent='';const k=CARS.find(q=>q.id===F),r=res[F].sel;
+const hd=document.createElement('div');hd.style.cssText='font-size:14px;font-weight:500;margin-bottom:2px';hd.textContent=k.full_name+' bei '+v+' km/h';L.appendChild(hd);
+const row=(a,b)=>{const d=document.createElement('div');d.className='st';const x1=document.createElement('span');x1.textContent=a;const x2=document.createElement('span');x2.textContent=b;d.append(x1,x2);L.appendChild(d)};
+if(!r){row('Höchstgeschwindigkeit '+k.vmax_kmh+' km/h','');return}
+if(!r.stops.length)row('Kein Ladestopp nötig','');else r.stops.forEach(s=>row('Stopp '+s.n+' bei km '+Math.round(s.km),s.from+' → '+Math.round(s.to)+' % · '+Math.round(s.min)+' min · '+eur(s.kwh*S.loss_dc*pr)));
+row('Verbrauch gesamt',Math.round(r.used)+' kWh ('+(r.used/D*100).toFixed(1).replace('.',',')+' kWh/100 km)');
+row('Strom von zu Hause',Math.round(r.home)+' kWh · '+eur(r.cHome));
+row('Strom unterwegs',Math.round(r.road)+' kWh · '+eur(r.cRoad));
+row('Kosten gesamt',eur(r.cost)+' · '+(r.cost/D*100).toFixed(1).replace('.',',')+' €/100 km')}
+['d','s','p','w','v','f','pr','ph'].forEach(id=>$(id).addEventListener('input',upd));upd();
+})();
+</script>
+</body>
+</html>

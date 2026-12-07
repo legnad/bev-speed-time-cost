@@ -1,0 +1,166 @@
+# Fahrzeugdaten für den Rechner "Schneller fahren = schneller ankommen?"
+#
+# Verbrauchsmodell (kWh/100 km bei konstantem Tempo v in km/h):
+#   verbrauch(v) = consumption.base + consumption.aero * v² + settings.aux_kw * 100 / v
+#   base  ≈ Rollwiderstand + Antriebsverluste (kWh/100 km)
+#   aero  ≈ Luftwiderstand (cw · A), kalibriert auf Test- und WLTP-Autobahnwerte
+#
+# Ladekurve: Liste aus [Akkustand %, Ladeleistung kW]. Dazwischen wird linear
+# interpoliert. Die Leistung der Ladesäule (Regler) begrenzt die Kurve nach oben.
+#
+# Alle Werte sind Modellannahmen auf Basis der unter "sources" genannten Tests und
+# Herstellerangaben, keine eigenen Messungen. Korrekturen gerne per Pull Request.
+
+settings:
+  stop_overhead_min: 7      # Rangieren, Einstecken, Bezahlen pro Ladestopp
+  charge_from_pct: 10       # Ladestopp beginnt bei diesem Akkustand
+  charge_to_max_pct: 80     # bis höchstens hier wird geladen
+  arrival_reserve_pct: 10   # beim letzten Stopp nur bis Bedarf + diese Reserve
+  winter_factor: 1.15       # Mehrverbrauch mit Winter-Häkchen
+  loss_home: 1.10           # Ladeverluste beim AC-Laden zu Hause
+  loss_dc: 1.05             # Ladeverluste beim DC-Schnellladen
+  aux_kw: 0.5               # Nebenverbraucher (Klima, Elektronik)
+  defaults:
+    distance_km: 600
+    start_soc_pct: 90
+    charger_kw: 400
+    price_dc_eur: 0.61      # Ø Schnellladepreis DE (ecomento, Dez. 2026)
+    price_home_eur: 0.37    # Ø Haushaltsstrom DE (Lichtblick, Aug. 2026)
+    speed_kmh: 130
+    detail_car: glc400
+
+cars:
+  - id: glc400
+    name: GLC 400
+    full_name: Mercedes-Benz GLC 400 4MATIC (EQ)
+    color: "#257de0"
+    line: solid
+    battery_kwh: 94
+    vmax_kmh: 210
+    consumption: { base: 6.3, aero: 0.00098 }
+    charge_curve: [[0, 250], [10, 290], [20, 285], [35, 240], [49, 200], [66, 150], [80, 110], [90, 60], [100, 25]]
+    sources:
+      - https://www.adac.de/rund-ums-fahrzeug/autokatalog/marken-modelle/mercedes-benz/mercedes-glc-eq-elektro-test/
+      - https://www.auto-motor-und-sport.de/test/tolle-technik-aber-diese-schwaechen-nerven-mercedes-glc-400-4matic-eq-im-test/
+      - https://jesmb.de/32686/
+
+  - id: glc250
+    name: GLC 250
+    full_name: Mercedes-Benz GLC 250 (EQ)
+    color: "#185FA5"
+    line: solid
+    battery_kwh: 85
+    vmax_kmh: 210
+    consumption: { base: 6.1, aero: 0.00097 }
+    charge_curve: [[0, 220], [10, 255], [20, 251], [35, 211], [49, 176], [66, 132], [80, 97], [90, 53], [100, 22]]
+    sources:
+      - https://www.electrive.net/2026/06/09/mercedes-oeffnet-bestellbuecher-fuer-zwei-weitere-elektrische-glc-varianten/
+      - https://insideevs.de/features/776439/mercedes-glc-eq-preise-71281euro/
+
+  - id: c400
+    name: C 400
+    full_name: Mercedes-Benz C 400 4MATIC (elektrisch)
+    color: "#008a17"
+    line: solid
+    battery_kwh: 94
+    vmax_kmh: 210
+    consumption: { base: 5.9, aero: 0.00078 }
+    charge_curve: [[0, 258], [10, 299], [20, 294], [35, 247], [49, 206], [66, 155], [80, 113], [90, 62], [100, 26]]
+    sources:
+      - https://www.autozeitung.de/elektrische-c-klasse-im-ersten-test-entspannter-kilometerfresser-301199.html
+
+  - id: cla250
+    name: CLA 250+
+    full_name: Mercedes-Benz CLA 250+ (EQ)
+    color: "#6a4ce2"
+    line: solid
+    battery_kwh: 85
+    vmax_kmh: 210
+    consumption: { base: 5.0, aero: 0.00072 }
+    charge_curve: [[0, 220], [10, 255], [20, 251], [35, 211], [49, 176], [66, 132], [80, 97], [90, 53], [100, 22]]
+    sources:
+      - https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6559-mercedes-benz-cla-coupe-250plus-eq-progressive/mercedes-benz-cla-coupe-250plus-eq-progressive.pdf
+      - https://www.autobild.de/artikel/mercedes-cla-250-im-lade-test-28465533.html
+
+  - id: glb250
+    name: GLB 250+
+    full_name: Mercedes-Benz GLB 250+ (EQ)
+    color: "#00b894"
+    line: solid
+    battery_kwh: 85
+    vmax_kmh: 210
+    consumption: { base: 6.0, aero: 0.00100 }
+    charge_curve: [[0, 220], [10, 255], [20, 251], [35, 211], [49, 176], [66, 132], [80, 97], [90, 53], [100, 22]]
+    sources:
+      - https://www.autobild.de/artikel/mercedes-glb-250-elektro-suv-im-test-28732071.html
+      - https://insideevs.de/news/792745/mercedes-glb-eq-erste-tests/
+
+  - id: ix3
+    name: iX3 50
+    full_name: BMW iX3 50 xDrive
+    color: "#ec4647"
+    line: dashed
+    battery_kwh: 108.7
+    vmax_kmh: 210
+    consumption: { base: 5.9, aero: 0.00087 }
+    charge_curve: [[0, 350], [10, 395], [20, 300], [40, 250], [60, 190], [80, 130], [90, 70], [100, 25]]
+    sources:
+      - https://www.press.bmwgroup.com/austria/article/attachment/T0452347DE/636468
+      - https://www.adac.de/rund-ums-fahrzeug/autokatalog/marken-modelle/bmw/bmw-ix3-2025-neue-klasse-test/
+      - https://ev-database.org/de/pkw/3290/BMW-iX3-50-xDrive
+
+  - id: ix1
+    name: iX1 xD30
+    full_name: BMW iX1 xDrive30
+    color: "#ee7fac"
+    line: dashed
+    battery_kwh: 64.7
+    vmax_kmh: 180
+    consumption: { base: 5.8, aero: 0.00095 }
+    charge_curve: [[0, 110], [10, 125], [40, 115], [60, 90], [80, 60], [90, 35], [100, 12]]
+    sources:
+      - https://www.tt.com/artikel/30852430/bmw-ix1-xdrive30-im-test-hochbeiniger-elektro-bayer
+      - https://www.electrive.net/2023/06/20/bmw-ix1-xdrive30-im-test-der-elektrische-ix1-ist-der-beste-x1/
+      - https://ev-database.org/de/pkw/3459/BMW-iX1-xDrive30
+
+  - id: ex60
+    name: EX60 P10
+    full_name: Volvo EX60 P10 AWD (elektrischer XC60-Nachfolger)
+    color: "#f2a600"
+    line: dashed
+    battery_kwh: 91
+    vmax_kmh: 180
+    consumption: { base: 5.9, aero: 0.00095 }
+    charge_curve: [[0, 300], [10, 370], [30, 330], [50, 260], [65, 200], [80, 140], [90, 70], [100, 25]]
+    sources:
+      - https://www.autobild.de/artikel/volvo-ex60-p10-awd-test-b7919cf-28806037.html
+      - https://heise.de/-11149589
+      - https://www.adac.de/rund-ums-fahrzeug/autokatalog/marken-modelle/volvo/volvo-ex60-test/
+
+  - id: zeekr7x
+    name: Zeekr 7X
+    full_name: Zeekr 7X (100 kWh)
+    color: "#993556"
+    line: dashed
+    battery_kwh: 100
+    vmax_kmh: 210
+    consumption: { base: 6.2, aero: 0.00104 }
+    charge_curve: [[0, 350], [10, 420], [30, 370], [50, 280], [65, 210], [80, 150], [90, 70], [100, 25]]
+    sources:
+      - https://www.autobild.de/artikel/zeekr-7x-awd-test-28727865.html
+      - https://www.electrive.net/2026/03/29/zeekr-7x-im-test-spaet-dran-aber-dennoch-ueberzeugend/
+      - https://www.tcs.ch/mam/Digital-Media/PDF/Auto-Test/zeekr-7x.pdf
+
+  - id: atto2
+    name: Atto 2
+    full_name: BYD Atto 2 Comfort (64,8 kWh)
+    color: "#f47230"
+    line: dashed
+    battery_kwh: 64.8
+    vmax_kmh: 160
+    consumption: { base: 5.4, aero: 0.00121 }
+    charge_curve: [[0, 120], [10, 150], [30, 140], [50, 110], [65, 85], [80, 60], [90, 35], [100, 15]]
+    sources:
+      - https://www.electrive.net/2025/11/20/byd-spendiert-dem-atto-2-einen-groesseren-akku-und-stellt-die-plug-in-hybridversion-vor/
+      - https://ev-database.org/de/pkw/3268/BYD-ATTO-2-648-kWh
+      - https://vision-mobility.de/news/vm-test-byd-atto-2-vernunftauto-mit-kampfpreis-langer-leitung-und-kurzer-leine-394597.html
