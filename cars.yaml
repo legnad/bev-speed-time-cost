@@ -18,7 +18,7 @@
 # Herstellerangaben, keine eigenen Messungen. Korrekturen gerne per Pull Request.
 
 settings:
-  stop_overhead_min: 7      # Rangieren, Einstecken, Bezahlen pro Ladestopp
+  stop_overhead_min: 4      # Rangieren, Einstecken, Bezahlen pro Ladestopp
   charge_from_pct: 10       # Ladestopp beginnt bei diesem Akkustand
   charge_to_max_pct: 80     # bis höchstens hier wird geladen
   arrival_reserve_pct: 10   # beim letzten Stopp nur bis Bedarf + diese Reserve
