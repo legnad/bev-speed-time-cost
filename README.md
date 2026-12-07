@@ -1,6 +1,6 @@
 # Schneller fahren = schneller ankommen?
 
-Interaktiver Rechner für Elektroautos: Wie verändern sich Reisezeit (inklusive Ladestopps) und Stromkosten mit dem Autobahntempo? Verglichen werden zehn aktuelle Modelle, darunter Mercedes GLC, BMW iX3, Volvo EX60, Zeekr 7X und BYD Atto 2.
+Interaktiver Rechner für Elektroautos: Wie verändern sich Reisezeit (inklusive Ladestopps) und Stromkosten mit dem Autobahntempo? Verglichen werden 22 aktuelle Modelle von Mercedes-Benz, BMW, VW, Škoda, Audi, Tesla, Hyundai, Kia, Volvo, Zeekr, BYD und Renault. Zehn davon sind beim Start eingeblendet, die übrigen lassen sich per Klick zuschalten.
 
 **Live:** https://legnad.github.io/bev-speed-time-cost/
 
@@ -31,7 +31,8 @@ Alle Fahrzeugdaten und Annahmen stehen in [`cars.yaml`](cars.yaml), mit Quellen 
     name: Kurzname          # erscheint in Legende und Tabelle
     full_name: Hersteller Modell Variante
     color: "#123456"
-    line: dashed            # solid oder dashed
+    line: dashed            # solid (Mercedes) oder dashed (andere)
+    default_visible: false  # optional: beim Start ausgeblendet
     battery_kwh: 77         # netto
     vmax_kmh: 180
     consumption: { base: 6.0, aero: 0.00095 }

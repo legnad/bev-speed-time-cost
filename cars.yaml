@@ -4,9 +4,15 @@
 #   verbrauch(v) = consumption.base + consumption.aero * v² + settings.aux_kw * 100 / v
 #   base  ≈ Rollwiderstand + Antriebsverluste (kWh/100 km)
 #   aero  ≈ Luftwiderstand (cw · A), kalibriert auf Test- und WLTP-Autobahnwerte
+#   Faustregel zum Prüfen: Wert bei 130 km/h = base + aero * 16900 + 0,38
 #
 # Ladekurve: Liste aus [Akkustand %, Ladeleistung kW]. Dazwischen wird linear
 # interpoliert. Die Leistung der Ladesäule (Regler) begrenzt die Kurve nach oben.
+#
+# default_visible: false blendet ein Auto beim Laden der Seite aus; es lässt sich
+# über die Auswahl-Chips einblenden. Fehlt das Feld, ist das Auto sichtbar.
+#
+# line: solid für Mercedes-Benz (Ausgangspunkt des Vergleichs), dashed für alle anderen.
 #
 # Alle Werte sind Modellannahmen auf Basis der unter "sources" genannten Tests und
 # Herstellerangaben, keine eigenen Messungen. Korrekturen gerne per Pull Request.
@@ -30,6 +36,7 @@ settings:
     detail_car: glc400
 
 cars:
+  # ---------------------------------------------------------------- Mercedes-Benz
   - id: glc400
     name: GLC 400
     full_name: Mercedes-Benz GLC 400 4MATIC (EQ)
@@ -49,6 +56,7 @@ cars:
     full_name: Mercedes-Benz GLC 250 (EQ)
     color: "#185FA5"
     line: solid
+    default_visible: false
     battery_kwh: 85
     vmax_kmh: 210
     consumption: { base: 6.1, aero: 0.00097 }
@@ -62,6 +70,7 @@ cars:
     full_name: Mercedes-Benz C 400 4MATIC (elektrisch)
     color: "#008a17"
     line: solid
+    default_visible: false
     battery_kwh: 94
     vmax_kmh: 210
     consumption: { base: 5.9, aero: 0.00078 }
@@ -87,6 +96,7 @@ cars:
     full_name: Mercedes-Benz GLB 250+ (EQ)
     color: "#00b894"
     line: solid
+    default_visible: false
     battery_kwh: 85
     vmax_kmh: 210
     consumption: { base: 6.0, aero: 0.00100 }
@@ -95,6 +105,7 @@ cars:
       - https://www.autobild.de/artikel/mercedes-glb-250-elektro-suv-im-test-28732071.html
       - https://insideevs.de/news/792745/mercedes-glb-eq-erste-tests/
 
+  # ---------------------------------------------------------------- BMW
   - id: ix3
     name: iX3 50
     full_name: BMW iX3 50 xDrive
@@ -112,8 +123,9 @@ cars:
   - id: ix1
     name: iX1 xD30
     full_name: BMW iX1 xDrive30
-    color: "#ee7fac"
+    color: "#A32D2D"
     line: dashed
+    default_visible: false
     battery_kwh: 64.7
     vmax_kmh: 180
     consumption: { base: 5.8, aero: 0.00095 }
@@ -123,6 +135,171 @@ cars:
       - https://www.electrive.net/2023/06/20/bmw-ix1-xdrive30-im-test-der-elektrische-ix1-ist-der-beste-x1/
       - https://ev-database.org/de/pkw/3459/BMW-iX1-xDrive30
 
+  # ---------------------------------------------------------------- VW-Konzern
+  - id: q6
+    name: Q6 e-tron
+    full_name: Audi Q6 e-tron performance (RWD)
+    color: "#D85A30"
+    line: dashed
+    default_visible: false
+    battery_kwh: 94.9
+    vmax_kmh: 210
+    consumption: { base: 6.0, aero: 0.000954 }
+    charge_curve: [[0, 240], [10, 265], [40, 240], [55, 180], [70, 130], [80, 100], [90, 55], [100, 20]]
+    sources:
+      - https://www.adac.de/rund-ums-fahrzeug/autokatalog/marken-modelle/audi/audi-q6-e-tron/
+      - https://www.oeamtc.at/Audi_Q6_e-tron_performance.pdf/87.901.285
+      - https://www.autohaus.de/nachrichten/fahrberichte/fahrbericht-audi-q6-e-tron-quattro-langstrecken-stromer-im-premium-kleid-3684004
+
+  - id: id7
+    name: ID.7 Pro S
+    full_name: VW ID.7 Pro S (86 kWh)
+    color: "#185FA5"
+    line: dashed
+    battery_kwh: 86
+    vmax_kmh: 180
+    consumption: { base: 5.4, aero: 0.000812 }
+    charge_curve: [[0, 180], [10, 200], [35, 185], [50, 140], [65, 110], [80, 80], [90, 45], [100, 15]]
+    sources:
+      - https://volkswagen-newsroom.com/en/the-new-id7-pro-s-and-id7-tourer-pro-s-international-media-drive-18617/drive-18620
+      - https://www.electrive.net/2025/05/20/vw-id-7-tourer-pro-s-im-test-was-kann-der-passat-erbe-mit-stecker/
+      - https://ev-database.org/de/pkw/3600/Volkswagen-ID7-Pro-S
+
+  - id: id3
+    name: ID.3 Neo
+    full_name: VW ID.3 Neo (79 kWh)
+    color: "#85B7EB"
+    line: dashed
+    default_visible: false
+    battery_kwh: 79
+    vmax_kmh: 160
+    consumption: { base: 5.6, aero: 0.00089 }
+    charge_curve: [[0, 160], [10, 183], [30, 170], [45, 140], [60, 110], [80, 75], [90, 40], [100, 15]]
+    sources:
+      - https://insideevs.de/reviews/813092/vw-id3-neo-langstrecke-test/
+      - https://ev-database.org/de/pkw/3522/Volkswagen-ID3-Neo-79-kWh
+      - https://www.adac.de/rund-ums-fahrzeug/autokatalog/marken-modelle/vw/id3/1generation-facelift/335151/
+
+  - id: idpolo
+    name: ID.Polo
+    full_name: VW ID.Polo (52 kWh, 155 kW)
+    color: "#378ADD"
+    line: dashed
+    default_visible: false
+    battery_kwh: 52
+    vmax_kmh: 160
+    consumption: { base: 5.0, aero: 0.00095 }
+    charge_curve: [[0, 95], [10, 105], [50, 100], [70, 90], [80, 70], [90, 40], [100, 15]]
+    sources:
+      - https://www.electrive.net/2025/12/15/vw-id-polo-kommt-in-vier-leistungsstufen/
+      - https://www.automobile.at/magazin/807084
+      - https://ev-database.org/de/pkw/3581/Volkswagen-ID-Polo-155-kW---52-kWh
+
+  - id: elroq
+    name: Elroq 85
+    full_name: Škoda Elroq 85
+    color: "#3B6D11"
+    line: dashed
+    battery_kwh: 77
+    vmax_kmh: 180
+    consumption: { base: 5.8, aero: 0.000906 }
+    charge_curve: [[0, 150], [10, 175], [25, 170], [40, 130], [60, 100], [80, 70], [90, 40], [100, 15]]
+    sources:
+      - https://www.adac.de/rund-ums-fahrzeug/autokatalog/marken-modelle/skoda/skoda-elroq/
+      - https://www.oeamtc.at/Skoda_Elroq_85.pdf/87.901.300
+      - https://ev-database.org/de/pkw/3566/Skoda-Elroq-85
+
+  - id: enyaq
+    name: Enyaq 85
+    full_name: Škoda Enyaq 85
+    color: "#97C459"
+    line: dashed
+    default_visible: false
+    battery_kwh: 77
+    vmax_kmh: 180
+    consumption: { base: 5.9, aero: 0.00094 }
+    charge_curve: [[0, 150], [10, 175], [25, 170], [40, 130], [60, 100], [80, 70], [90, 40], [100, 15]]
+    sources:
+      - https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6505-skoda-enyaq-85x-sportline/skoda-enyaq-85x-sportline.pdf
+      - https://www.autobild.de/artikel/skoda-enyaq-85x-facelift-test-28416767.html
+      - https://ev-database.org/de/pkw/3570/Skoda-Enyaq-85
+
+  # ---------------------------------------------------------------- Tesla
+  - id: modely
+    name: Model Y LR
+    full_name: Tesla Model Y Long Range AWD
+    color: "#888780"
+    line: dashed
+    battery_kwh: 79
+    vmax_kmh: 201
+    consumption: { base: 5.0, aero: 0.000835 }
+    charge_curve: [[0, 200], [10, 250], [20, 220], [40, 150], [60, 100], [80, 55], [90, 35], [100, 15]]
+    sources:
+      - https://insideevs.de/news/739485/tesla-model-y:-%C3%BCbersichtsseite-datenpreise/
+      - https://www.mobile.de/magazin/artikel/elektromobilitaet/tesla-model-y-langstrecke
+      - https://www.oeamtc.at/Tesla+Model+Y+Maximum+Range.pdf/87.901.459
+
+  - id: model3
+    name: Model 3 LR
+    full_name: Tesla Model 3 Long Range AWD
+    color: "#5F5E5A"
+    line: dashed
+    default_visible: false
+    battery_kwh: 79
+    vmax_kmh: 201
+    consumption: { base: 4.6, aero: 0.00071 }
+    charge_curve: [[0, 200], [10, 250], [20, 220], [40, 150], [60, 100], [80, 55], [90, 35], [100, 15]]
+    sources:
+      - https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6405-tesla-model-3-maximale-reichweite-awd/tesla-model-3-maximale-reichweite-awd.pdf
+      - https://elektronik-zeit.de/tesla/modelle/model-3/
+      - https://insideevs.de/reviews/695845/volkswagen-id7-test-elektrolimousine/
+
+  # ---------------------------------------------------------------- Hyundai / Kia
+  - id: ioniq5
+    name: Ioniq 5
+    full_name: Hyundai Ioniq 5 (84 kWh, RWD)
+    color: "#00b894"
+    line: dashed
+    battery_kwh: 80
+    vmax_kmh: 185
+    consumption: { base: 6.0, aero: 0.00098 }
+    charge_curve: [[0, 190], [10, 220], [50, 215], [60, 185], [70, 155], [80, 110], [90, 55], [100, 20]]
+    sources:
+      - https://www.adac.de/rund-ums-fahrzeug/autokatalog/marken-modelle/hyundai/hyundai-ioniq-5/
+      - https://www.electrive.net/2025/06/22/hyundai-ioniq-5-im-test-im-detail-weiter-verbessert/
+      - https://ev-database.org/de/pkw/2236/Hyundai-IONIQ-5-84-kWh
+
+  - id: ioniq6
+    name: Ioniq 6
+    full_name: Hyundai Ioniq 6 (84 kWh, RWD)
+    color: "#5DCAA5"
+    line: dashed
+    default_visible: false
+    battery_kwh: 80
+    vmax_kmh: 185
+    consumption: { base: 5.2, aero: 0.000824 }
+    charge_curve: [[0, 200], [10, 240], [50, 230], [60, 195], [70, 160], [80, 115], [90, 60], [100, 20]]
+    sources:
+      - https://www.adac.de/rund-ums-fahrzeug/autokatalog/marken-modelle/hyundai/hyundai-ioniq-6-test/
+      - https://hh-autos.com/hyundai-ioniq-6/
+      - https://ev-database.org/de/pkw/3439/Hyundai-IONIQ-6-84-kWh
+
+  - id: ev6
+    name: EV6
+    full_name: Kia EV6 (84 kWh, RWD)
+    color: "#EF9F27"
+    line: dashed
+    default_visible: false
+    battery_kwh: 80
+    vmax_kmh: 185
+    consumption: { base: 6.0, aero: 0.00092 }
+    charge_curve: [[0, 190], [10, 220], [50, 215], [60, 185], [70, 155], [80, 110], [90, 55], [100, 20]]
+    sources:
+      - https://www.adac.de/rund-ums-fahrzeug/autokatalog/marken-modelle/kia/kia-ev6/
+      - https://www.electrive.net/2025/04/08/kia-ev6-ein-nahezu-perfekter-allrounder/
+      - https://ev-database.org/de/pkw/3028/Kia-EV6-84-kWh-RWD
+
+  # ---------------------------------------------------------------- Volvo / Zeekr / BYD / Renault
   - id: ex60
     name: EX60 P10
     full_name: Volvo EX60 P10 AWD (elektrischer XC60-Nachfolger)
@@ -142,6 +319,7 @@ cars:
     full_name: Zeekr 7X (100 kWh)
     color: "#993556"
     line: dashed
+    default_visible: false
     battery_kwh: 100
     vmax_kmh: 210
     consumption: { base: 6.2, aero: 0.00104 }
@@ -164,3 +342,17 @@ cars:
       - https://www.electrive.net/2025/11/20/byd-spendiert-dem-atto-2-einen-groesseren-akku-und-stellt-die-plug-in-hybridversion-vor/
       - https://ev-database.org/de/pkw/3268/BYD-ATTO-2-648-kWh
       - https://vision-mobility.de/news/vm-test-byd-atto-2-vernunftauto-mit-kampfpreis-langer-leitung-und-kurzer-leine-394597.html
+
+  - id: r5
+    name: Renault 5
+    full_name: Renault 5 E-Tech (52 kWh, 150 PS)
+    color: "#ee7fac"
+    line: dashed
+    battery_kwh: 52
+    vmax_kmh: 150
+    consumption: { base: 4.8, aero: 0.00100 }
+    charge_curve: [[0, 85], [10, 100], [30, 95], [50, 80], [65, 65], [80, 50], [90, 30], [100, 10]]
+    sources:
+      - https://www.adac.de/rund-ums-fahrzeug/autokatalog/marken-modelle/renault/renault-r5/
+      - https://www.autobild.de/artikel/renault-5-e-tech-150-comfort-range-test-28120721.html
+      - https://ev-database.org/de/pkw/3710/Renault-5-E-Tech-52kWh-150ps
